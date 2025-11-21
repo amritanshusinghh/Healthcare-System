@@ -1,0 +1,17 @@
+from django.db import models
+from django.conf import settings
+from apps.patients.models import Patient
+from apps.doctors.models import Doctor
+
+class PatientDoctorMapping(models.Model):
+    patient = models.ForeignKey(Patient, on_delete=models.CASCADE, related_name="mappings")
+    doctor = models.ForeignKey(Doctor, on_delete=models.CASCADE, related_name="mappings")
+    assigned_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ("patient", "doctor")
+        ordering = ("-created_at",)
+
+    def __str__(self):
+        return f"Patient {self.patient.id} ↔ Doctor {self.doctor.id}"
